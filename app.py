@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import sqlite3
@@ -231,7 +230,7 @@ with tab1:
 
         submitted = st.form_submit_button(
             "Analyze My Game",
-            use_container_width=True
+            width="stretch"
         )
 
     if submitted:
@@ -489,7 +488,7 @@ with tab2:
 
             simulate = st.form_submit_button(
                 "Simulate Improvement",
-                use_container_width=True
+                width="stretch"
             )
 
         if simulate:
@@ -1047,7 +1046,7 @@ with tab3:
 
         st.dataframe(
             display_history,
-            use_container_width=True
+            width="stretch"
         )
 
         st.download_button(
@@ -1193,7 +1192,7 @@ with tab4:
 
         st.dataframe(
             data.head(20),
-            use_container_width=True
+            width="stretch"
         )
 
         with st.expander(
@@ -1202,7 +1201,7 @@ with tab4:
 
             st.dataframe(
                 data.describe(),
-                use_container_width=True
+                width="stretch"
             )
 
         st.download_button(
