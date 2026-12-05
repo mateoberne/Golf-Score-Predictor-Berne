@@ -1,6 +1,8 @@
+
 import streamlit as st
 import pandas as pd
 import sqlite3
+from uuid import uuid4
 from pathlib import Path
 from datetime import datetime
 from golf_predictor import GolfPredictor
@@ -31,12 +33,18 @@ predictor = load_predictor()
 
 DB = Path(__file__).with_name("golf_history.db")
 
+if "history_session_id" not in st.session_state:
+    st.session_state["history_session_id"] = uuid4().hex
+
+history_session_id = st.session_state["history_session_id"]
+
 
 def initialize_database():
     with sqlite3.connect(DB) as conn:
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS predictions (
+            CREATE TABLE IF NOT EXISTS session_predictions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
                 date TEXT,
                 player TEXT,
                 distance REAL,
@@ -52,11 +60,12 @@ def initialize_database():
 def save_prediction(player, stats, score):
     with sqlite3.connect(DB) as conn:
         conn.execute("""
-            INSERT INTO predictions
-            (date, player, distance, fairways,
+            INSERT INTO session_predictions
+            (session_id, date, player, distance, fairways,
              greens, putts, handicap, score)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
+            history_session_id,
             datetime.now().strftime("%Y-%m-%d %H:%M"),
             player,
             *stats,
@@ -68,12 +77,13 @@ def get_history(player):
     with sqlite3.connect(DB) as conn:
         return pd.read_sql_query(
             """
-            SELECT * FROM predictions
-            WHERE player = ?
+            SELECT id, date, player, distance, fairways, greens,
+                   putts, handicap, score FROM session_predictions
+            WHERE player = ? AND session_id = ?
             ORDER BY id
             """,
             conn,
-            params=(player,)
+            params=(player, history_session_id)
         )
 
 
@@ -1062,8 +1072,8 @@ with tab3:
         )
 
         st.caption(
-            "History is grouped by nickname. "
-            "Nicknames are not private user accounts, "
+            "History is limited to your current browser session and nickname. "
+            "Download your CSV before refreshing or leaving. This is not a permanent account, "
             "so do not enter sensitive information."
         )
 
