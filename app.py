@@ -97,7 +97,7 @@ st.markdown("""
 <style>
 
 .stApp {
-    background-color: #f2f7f3;
+    background-color: var(--background-color);
 }
 
 [data-testid="stMetric"] {
